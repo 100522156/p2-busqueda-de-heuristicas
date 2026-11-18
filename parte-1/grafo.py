@@ -1,4 +1,3 @@
-#grafo.py Miguel Merino 100522156 , Pablo García 100522190
 import csv, os
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))# para tener la ruta de grafo.py
