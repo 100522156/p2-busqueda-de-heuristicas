@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+import os, sys, time
+
+from grafo import cargar_grafo
+from algoritmos import fuerza_bruta
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))# para tener la ruta de sol-2.py
+
+# duda pendiente con el profesor: si la holgura tambien se aplica antes del primer vuelo poner a True
+HOLGURA_AL_INICIO = False
+
+
+def resolver_ruta(ruta):
+    #creo una funcion por si tiene ruta absoluta si no tiene le pongo la ruta del sol-2.py 
+    if os.path.isabs(ruta) or os.path.dirname(ruta):
+        return ruta
+    return os.path.join(SCRIPT_DIR, ruta)
+
+
+def leer_entrada(ruta_entrada):
+    with open(ruta_entrada, encoding="utf-8") as f:
+        lineas = []
+        for linea in f:
+            if linea.strip():
+                lineas.append(linea.strip())  # se guarda sin espacios ni saltos de linea
+    if len(lineas) < 4:
+        sys.exit("El fichero de entrada debe tener aeropuerto de salida, destino, hora de inicio (HH:MM) y holgura en minutos")
+
+    origen = lineas[0].upper() # los codigos IATA del csv estan en mayusculas
+    destino = lineas[1].upper()
+
+    # compruebo el formato de la hora antes de convertirla, si no un fichero mal escrito daria un error de python poco claro
+    trozos = lineas[2].split(":")
+    if len(trozos) != 2 or not trozos[0].isdigit() or not trozos[1].isdigit():
+        sys.exit(f"Hora de inicio no valida: {lineas[2]} (formato HH:MM)")
+    horas = int(trozos[0])
+    minutos = int(trozos[1])
+    if horas > 23 or minutos > 59:
+        sys.exit(f"Hora de inicio no valida: {lineas[2]}")
+
+    if not lineas[3].isdigit(): # isdigit ya descarta negativos y decimales
+        sys.exit(f"Holgura no valida: {lineas[3]} (minutos enteros no negativos)")
+
+    return origen, destino, horas * 60 + minutos, int(lineas[3])
+
+
+def formato_hora(minutos):
+    #el enunciado pide HH:MM, asi que quito los dias completos con el modulo
+    minutos = minutos % 1440
+    return f"{minutos // 60:02d}:{minutos % 60:02d}"
+
+
+def escribir_solucion(ruta_salida, vuelos, origen):
+    if vuelos is None:
+        texto = "No existe solucion\n" # el enunciado no dice que hacer si no hay ruta, asi que lo indicamos en vez de dejar el fichero vacio
+    elif len(vuelos) == 0:
+        texto = f"Origen y destino coinciden ({origen}), no hace falta ningun vuelo\n"
+    else:
+        texto = ""
+        for origen_vuelo, destino_vuelo, salida, llegada, callsign, aerolinea in vuelos:
+            texto = texto + f"{origen_vuelo} - {destino_vuelo} {aerolinea} {callsign} {formato_hora(salida)} - {formato_hora(llegada)}\n"
+    print(texto, end="")
+    with open(ruta_salida, "w", encoding="utf-8") as f: #misma informacion en pantalla y en el fichero
+        f.write(texto)
+
+
+def main():
+    if len(sys.argv) != 3:
+        sys.stderr.write("Uso: ./sol-2.py fichero-entrada fichero-salida\n")
+        sys.exit(1)
+
+    ruta_entrada = resolver_ruta(sys.argv[1])
+    ruta_salida = resolver_ruta(sys.argv[2])
+
+    origen, destino, hora_inicio, holgura = leer_entrada(ruta_entrada)
+    salidas, aeropuertos = cargar_grafo()
+
+    for aeropuerto in (origen, destino):
+        if aeropuerto not in aeropuertos:
+            sys.exit(f"El aeropuerto {aeropuerto} no existe en vertices.csv")
+
+    inicio = time.perf_counter() #solo mido la busqueda, no la carga del csv
+    vuelos, llegada, expandidos = fuerza_bruta(salidas, origen, destino, hora_inicio, holgura, HOLGURA_AL_INICIO)
+    tiempo = time.perf_counter() - inicio
+
+    escribir_solucion(ruta_salida, vuelos, origen)
+
+    # las estadisticas van por stderr para no mezclarlas con la solucion
+    if llegada is not None:
+        duracion = llegada - hora_inicio
+        sys.stderr.write(f"duracion del viaje: {duracion // 60}h {duracion % 60}min, ")
+    sys.stderr.write(f"{expandidos} nodos expandidos, {tiempo:.4f} s\n")
+
+
+if __name__ == "__main__":
+    main()
