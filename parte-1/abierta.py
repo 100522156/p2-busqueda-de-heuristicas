@@ -2,7 +2,7 @@ import heapq
 
 
 class Abierta:
-    # uso un cola (heapq) porque siempre hay que sacar el estado de menor coste, con una lista normal habria que buscarlo entero cada vez
+    # uso  cola (heapq) porque siempre hay que sacar el estado de menor coste, con una lista normal habria que buscarlo entero cada vez
     def __init__(self):
         self.cola = []
         self.contador = 0 # para desempatar cuando dos estados tienen la misma prioridad, asi heapq no intenta comparar dos Estado
@@ -13,7 +13,7 @@ class Abierta:
         self.contador = self.contador + 1
 
     def extraer(self):
-        prioridad, contador, estado = heapq.heappop(self.cola) #saca el de menor prioridad
+        prioridad, contador, estado = heapq.heappop(self.cola) #saco el de menor prioridad
         return estado
 
     def esta_vacia(self):
