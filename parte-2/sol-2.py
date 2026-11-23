@@ -6,9 +6,6 @@ from algoritmos import fuerza_bruta
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))# para tener la ruta de sol-2.py
 
-# duda pendiente con el profesor: si la holgura tambien se aplica antes del primer vuelo poner a True
-HOLGURA_AL_INICIO = False
-
 
 def resolver_ruta(ruta):
     #creo una funcion por si tiene ruta absoluta si no tiene le pongo la ruta del sol-2.py 
@@ -58,7 +55,7 @@ def escribir_solucion(ruta_salida, vuelos, origen):
     else:
         texto = ""
         for origen_vuelo, destino_vuelo, salida, llegada, callsign, aerolinea in vuelos:
-            texto = texto + f"{origen_vuelo} - {destino_vuelo} {aerolinea} {callsign} {formato_hora(salida)} - {formato_hora(llegada)}\n"
+            texto = texto + f"{origen_vuelo} - {destino_vuelo} {callsign} {formato_hora(salida)} - {formato_hora(llegada)}\n" # la profesora confirmo que solo va el callsign
     print(texto, end="")
     with open(ruta_salida, "w", encoding="utf-8") as f: #misma informacion en pantalla y en el fichero
         f.write(texto)
@@ -80,14 +77,13 @@ def main():
             sys.exit(f"El aeropuerto {aeropuerto} no existe en vertices.csv")
 
     inicio = time.perf_counter() #solo mido la busqueda, no la carga del csv
-    vuelos, llegada, expandidos = fuerza_bruta(salidas, origen, destino, hora_inicio, holgura, HOLGURA_AL_INICIO)
+    vuelos, duracion, expandidos = fuerza_bruta(salidas, origen, destino, hora_inicio, holgura)
     tiempo = time.perf_counter() - inicio
 
     escribir_solucion(ruta_salida, vuelos, origen)
 
     # las estadisticas van por stderr para no mezclarlas con la solucion
-    if llegada is not None:
-        duracion = llegada - hora_inicio
+    if duracion is not None:
         sys.stderr.write(f"duracion del viaje: {duracion // 60}h {duracion % 60}min, ")
     sys.stderr.write(f"{expandidos} nodos expandidos, {tiempo:.4f} s\n")
 

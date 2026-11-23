@@ -24,7 +24,7 @@ def leer_entrada(ruta_entrada):
             if linea.strip():
                 lineas.append(linea.strip().upper())  # se guarda sin espacios y en mayusculas porque los codigos IATA del csv estan en mayusculas
     if len(lineas) < 2:
-        raise ValueError("El fichero de entrada debe tener el aeropuerto de salida y el de destino")
+        sys.exit("El fichero de entrada debe tener el aeropuerto de salida y el de destino")
     return lineas[0], lineas[1]
 
 
