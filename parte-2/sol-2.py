@@ -9,16 +9,16 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))# para tener la ruta de s
 
 def resolver_ruta(ruta):
     #creo una funcion por si tiene ruta absoluta si no tiene le pongo la ruta del sol-2.py 
-    if os.path.isabs(ruta) or os.path.dirname(ruta):
+    if os.path.isabs(ruta) or os.path.dirname(ruta):#uso isabs por si es una ruta absoluta y dirname por si lleva una carpeta
         return ruta
-    return os.path.join(SCRIPT_DIR, ruta)
+    return os.path.join(SCRIPT_DIR, ruta)#si es solo un nombre de fichero lo busco en la carpeta del script, como dice el enunciado
 
 
 def leer_entrada(ruta_entrada):
     with open(ruta_entrada, encoding="utf-8") as f:
-        lineas = []
+        lineas = []#guardo las lineas utiles 
         for linea in f:
-            if linea.strip():
+            if linea.strip():#si la linea esta vacia la salto, asi una linea en blanco al final no da problemas
                 lineas.append(linea.strip())  # se guarda sin espacios ni saltos de linea
     if len(lineas) < 4:
         sys.exit("El fichero de entrada debe tener aeropuerto de salida, destino, hora de inicio (HH:MM) y holgura en minutos")
@@ -27,9 +27,11 @@ def leer_entrada(ruta_entrada):
     destino = lineas[1].upper()
 
     # compruebo el formato de la hora antes de convertirla, si no un fichero mal escrito daria un error de python poco claro
-    trozos = lineas[2].split(":")
+    trozos = lineas[2].split(":")#divido en dos la hora 
+    #confirmo que sean numeros
     if len(trozos) != 2 or not trozos[0].isdigit() or not trozos[1].isdigit():
         sys.exit(f"Hora de inicio no valida: {lineas[2]} (formato HH:MM)")
+    #paso a entero la hora y compruebo
     horas = int(trozos[0])
     minutos = int(trozos[1])
     if horas > 23 or minutos > 59:
@@ -42,7 +44,7 @@ def leer_entrada(ruta_entrada):
 
 
 def formato_hora(minutos):
-    #el enunciado pide HH:MM, asi que quito los dias completos con el modulo
+    #el enunciado pide HH:MM, asi que quito los dias completos con el modulo %
     minutos = minutos % 1440
     return f"{minutos // 60:02d}:{minutos % 60:02d}"
 
@@ -55,7 +57,7 @@ def escribir_solucion(ruta_salida, vuelos, origen):
     else:
         texto = ""
         for origen_vuelo, destino_vuelo, salida, llegada, callsign, aerolinea in vuelos:
-            texto = texto + f"{origen_vuelo} - {destino_vuelo} {callsign} {formato_hora(salida)} - {formato_hora(llegada)}\n" # la profesora confirmo que solo va el callsign
+            texto = texto + f"{origen_vuelo} - {destino_vuelo} {callsign} {formato_hora(salida)} - {formato_hora(llegada)}\n" # la profesora me confirmo que solo va el callsign
     print(texto, end="")
     with open(ruta_salida, "w", encoding="utf-8") as f: #misma informacion en pantalla y en el fichero
         f.write(texto)
@@ -72,11 +74,12 @@ def main():
     origen, destino, hora_inicio, holgura = leer_entrada(ruta_entrada)
     salidas, aeropuertos = cargar_grafo()
 
+    #compruebo que los aeropuertos existen antes de nada
     for aeropuerto in (origen, destino):
         if aeropuerto not in aeropuertos:
             sys.exit(f"El aeropuerto {aeropuerto} no existe en vertices.csv")
 
-    inicio = time.perf_counter() #solo mido la busqueda, no la carga del csv
+    inicio = time.perf_counter() #miro la hora justo antes de buscar y la resto despues, asi solo mido la busqueda y no la carga del csv
     vuelos, duracion, expandidos = fuerza_bruta(salidas, origen, destino, hora_inicio, holgura)
     tiempo = time.perf_counter() - inicio
 

@@ -27,8 +27,7 @@ def cargar_grafo():
         for fila in csv.DictReader(f):
             origen = fila["origin"]
             # aqui no puedo juntar los vuelos de un mismo par como en la parte 1, porque cada uno sale a una hora distinta
-            vuelo = (convertir_hora(fila["departure_time_utc"]), convertir_hora(fila["arrival_time_utc"]),
-                     fila["destination"], fila["callsign"], fila["airline_name"])
+            vuelo = (convertir_hora(fila["departure_time_utc"]), convertir_hora(fila["arrival_time_utc"]),fila["destination"], fila["callsign"], fila["airline_name"])
             if origen not in salidas:
                 salidas[origen] = []
             salidas[origen].append(vuelo)
