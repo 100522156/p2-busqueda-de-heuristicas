@@ -17,23 +17,24 @@ def fuerza_bruta(salidas, origen, destino, hora_inicio, holgura):
     cerrada = Cerrada()
     expandidos = 0 # lo cuento para el analisis de la parte 3
 
-    inicial = Estado(origen, hora_inicio) #el estado inicial no tiene padre, ni vuelo, ni inicio porque todavia no se ha cogido ningun vuelo
-    abierta.insertar(inicial, (0, inicial.hora)) #la prioridad es (duracion, hora de llegada), al principio la duracion es 0
+    inicial = Estado(origen, hora_inicio) #el estado inicial no tiene padre ni vuelo, se esta en el origen a la hora de inicio
+    abierta.insertar(inicial, inicial.hora) #la prioridad es la hora de llegada
 
     while not abierta.esta_vacia():
-        actual = abierta.extraer() # saco el que menos tiempo lleva viajando
+        actual = abierta.extraer() # saco el que llega antes
 
-        if cerrada.contiene(actual): #si ya hay otro mejor o igual en ese aeropuerto lo descarto, ver contiene en cerrada.py
+        if cerrada.contiene(actual): #ya se llego antes a este aeropuerto, este estado no puede dar nada mejor
             continue
 
         # compruebo la meta al sacar y no al generar, si no podria devolver un viaje que no es el mas corto
         if actual.es_meta(destino):
-            return actual.camino(), actual.duracion(), expandidos
+            # el tiempo de viaje cuenta desde la hora de inicio de la entrada, asi que lo que se espera en el origen tambien cuenta
+            return actual.camino(), actual.hora - hora_inicio, expandidos
 
-        cerrada.insertar(actual) #lo apunto como expandido para no volver a expandir nada peor en ese aeropuerto
+        cerrada.insertar(actual) #lo apunto como expandido para no volver a expandir este aeropuerto
         expandidos = expandidos + 1
 
-        # la holgura es para las conexiones; antes del primer vuelo no hace falta porque el tiempo empieza a contar en su salida
+        # la holgura es para las conexiones; en el origen ya estoy en el aeropuerto a la hora de inicio
         if actual.padre is None:
             listo = actual.hora
         else:
@@ -43,13 +44,9 @@ def fuerza_bruta(salidas, origen, destino, hora_inicio, holgura):
             desplazamiento = dias_de_espera(listo, salida) * MINUTOS_DIA #minutos que hay que sumar si el vuelo es de otro dia
             salida = salida + desplazamiento
             llegada = llegada + desplazamiento
-            inicio = actual.inicio #el hijo hereda la salida del primer vuelo de su padre
-            if inicio is None: # este es el primer vuelo del viaje, el tiempo empieza a contar en su salida
-                inicio = salida
             vuelo = (actual.aeropuerto, siguiente, salida, llegada, callsign, aerolinea) #lo guardo en el estado para poder escribir la solucion al final
-            hijo = Estado(siguiente, llegada, actual, vuelo, inicio)
-            if not cerrada.contiene(hijo): #si ya esta dominado no hace falta ni meterlo en la abierta
-                # la prioridad es la duracion; si dos empatan sale antes el que llega antes, asi el resultado no depende del orden del csv
-                abierta.insertar(hijo, (hijo.duracion(), hijo.hora))
+            hijo = Estado(siguiente, llegada, actual, vuelo)
+            if not cerrada.contiene(hijo): #si a ese aeropuerto ya se llego antes no hace falta ni meterlo en la abierta
+                abierta.insertar(hijo, hijo.hora)
 
     return None, None, expandidos # se vacia la abierta sin llegar, no hay forma de llegar al destino
