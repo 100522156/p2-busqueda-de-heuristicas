@@ -1,20 +1,19 @@
 class Estado:
-    # un estado es estar en un aeropuerto a una hora concreta (en minutos desde el 1 de diciembre a las 00:00)
-    def __init__(self, aeropuerto, hora, padre=None, vuelo=None):
+    # un estado es estar en un aeropuerto habiendo recorrido g km desde el origen
+    def __init__(self, aeropuerto, g, padre=None):
         self.aeropuerto = aeropuerto
-        self.hora = hora # hora de llegada al aeropuerto, es lo que queremos minimizar porque el tiempo de viaje cuenta desde la hora de inicio de la entrada
-        self.padre = padre # el estado anterior para reconstruir la ruta
-        self.vuelo = vuelo # el vuelo con el que se ha llegado aqui (origen, destino, salida, llegada, callsign, aerolinea), hace falta para escribir la solucion
+        self.g = g #km acumulados desde el origen, es el coste que queremos minimizar(coste acumulado g)
+        self.padre = padre # guardo el estado anterior para poder reconstruir la ruta al llegar al destino
 
     def es_meta(self, destino):
         return self.aeropuerto == destino
 
     def camino(self):
-        #igual que en la parte 1 pero guardo los vuelos en vez de los aeropuertos, porque la salida pide una linea por vuelo
-        vuelos = []
+        #voy subiendo por los padres desde el destino hasta el origen y luego le doy la vuelta
+        ruta = []
         actual = self
-        while actual.padre is not None: # el estado inicial no tiene vuelo, por eso paro antes de llegar a el
-            vuelos.append(actual.vuelo)
+        while actual is not None:
+            ruta.append(actual.aeropuerto)
             actual = actual.padre
-        vuelos.reverse()
-        return vuelos
+        ruta.reverse()
+        return ruta

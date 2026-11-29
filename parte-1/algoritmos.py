@@ -1,14 +1,13 @@
 from estado import Estado
 from abierta import Abierta
 from cerrada import Cerrada
-from heuristica import haversine
 
 
 def buscar(vecinos, origen, destino, h):
-    # los dos algoritmos son el mismo bucle, solo cambia la h que se suma a g para ordenar la abierta
+    # busqueda de mejor primero: la abierta se ordena por g + h; en fuerza bruta h vale 0 y queda coste uniforme
     abierta = Abierta()
     cerrada = Cerrada()
-    expandidos = 0 # lo cuento para comparar los dos algoritmos en la parte 3
+    expandidos = 0 # lo cuento para comparar con la busqueda heuristica en la parte 4
 
     inicial = Estado(origen, 0)
     abierta.insertar(inicial, inicial.g + h(origen))
@@ -40,10 +39,3 @@ def fuerza_bruta(vecinos, origen, destino):
     def h_cero(aeropuerto):
         return 0
     return buscar(vecinos, origen, destino, h_cero)
-
-
-def a_estrella(vecinos, coords, origen, destino):
-    # h = distancia en linea recta hasta el destino
-    def h_haversine(aeropuerto):
-        return haversine(coords, aeropuerto, destino)
-    return buscar(vecinos, origen, destino, h_haversine)

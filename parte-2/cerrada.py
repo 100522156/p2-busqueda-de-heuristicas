@@ -4,8 +4,7 @@ class Cerrada:
         self.visitados = set()
 
     def insertar(self, estado):
-        # guardo solo el aeropuerto: si ya se expandio llegando antes, llegar mas tarde nunca es mejor porque siempre se puede esperar en el aeropuerto
-        self.visitados.add(estado.aeropuerto)
+        self.visitados.add(estado.aeropuerto) # guardo solo el aeropuerto porque dos estados en el mismo aeropuerto son el mismo estado aunque vengan por caminos distintos
 
     def contiene(self, estado):
         return estado.aeropuerto in self.visitados

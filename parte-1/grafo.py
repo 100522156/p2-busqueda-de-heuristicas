@@ -23,7 +23,7 @@ def cargar_grafo():
             # hay muchos vuelos entre los mismos aeropuertos pero todos tienen la misma distancia, asi que guardo solo una arista por par y el grafo es mas pequeño
             vecinos[origen][destino] = km
 
-    # coords[aeropuerto] = (latitud, longitud), solo lo necesita la heuristica
+    # coords[aeropuerto] = (latitud, longitud), en esta parte solo sirve para comprobar que los aeropuertos de la entrada existen
     coords = {}
     with open(ruta_datos("vertices.csv"), encoding="utf-8") as f:
         for fila in csv.DictReader(f):

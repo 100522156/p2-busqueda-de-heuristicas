@@ -2,12 +2,9 @@
 import os, sys, time
 
 from grafo import cargar_grafo
-from algoritmos import fuerza_bruta, a_estrella
+from algoritmos import fuerza_bruta
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))# para tener la ruta de sol-1.py
-
-# el script solo admite dos argumentos, asi que el algoritmo se elige aqui; cambiar a "fuerza_bruta" para comparar en la parte 3
-ALGORITMO = "a_estrella"
 
 
 def resolver_ruta(ruta):
@@ -49,22 +46,19 @@ def main():
     origen, destino = leer_entrada(ruta_entrada)
     vecinos, coords = cargar_grafo()
 
-    # compruebo los codigos antes de buscar, si no la heuristica fallaria al no encontrar las coordenadas
+    # compruebo los codigos antes de buscar para avisar con un mensaje claro si alguno no existe
     for aeropuerto in (origen, destino):
         if aeropuerto not in coords:
             sys.exit(f"El aeropuerto {aeropuerto} no existe en vertices.csv")
 
-    inicio = time.perf_counter() #solo mido la busqueda, la carga del csv es igual para los dos algoritmos
-    if ALGORITMO == "a_estrella":
-        ruta, km, expandidos = a_estrella(vecinos, coords, origen, destino)
-    else:
-        ruta, km, expandidos = fuerza_bruta(vecinos, origen, destino)
+    inicio = time.perf_counter() #solo mido la busqueda, no la carga del csv
+    ruta, km, expandidos = fuerza_bruta(vecinos, origen, destino)
     tiempo = time.perf_counter() - inicio
 
     escribir_solucion(ruta_salida, ruta, km)
 
     # las estadisticas van por stderr para no mezclarlas con la solucion
-    sys.stderr.write(f"{ALGORITMO}: {expandidos} nodos expandidos, {tiempo:.4f} s\n")
+    sys.stderr.write(f"fuerza_bruta: {expandidos} nodos expandidos, {tiempo:.4f} s\n")
 
 
 if __name__ == "__main__":
