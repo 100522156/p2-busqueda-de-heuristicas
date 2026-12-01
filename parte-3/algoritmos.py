@@ -1,5 +1,5 @@
 from estado import Estado
-from abierta import Abierta
+from abierta import Abierta, AbiertaDial
 from cerrada import Cerrada
 
 MINUTOS_DIA = 1440 # lo uso para pasar al dia siguiente, los horarios se repiten cada 24h
@@ -12,8 +12,13 @@ def dias_de_espera(listo, salida):
     return (listo - salida + MINUTOS_DIA - 1) // MINUTOS_DIA # division entera redondeando hacia arriba para saber cuantos dias hay que esperar
 
 
-def fuerza_bruta(salidas, origen, destino, hora_inicio, holgura):
-    abierta = Abierta()
+def fuerza_bruta(salidas, origen, destino, hora_inicio, holgura, tipo_abierta="monticulo"):
+    # elijo la estructura de la lista abierta, las dos tienen los mismos metodos asi que el resto de la busqueda no cambia
+    # aqui dial no necesita ningun cambio porque la prioridad ya es un entero (la hora en minutos)
+    if tipo_abierta == "dial":
+        abierta = AbiertaDial()
+    else:
+        abierta = Abierta()
     cerrada = Cerrada()
     expandidos = 0 # lo cuento para el analisis de la parte 3
 

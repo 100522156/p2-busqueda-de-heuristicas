@@ -6,6 +6,9 @@ from algoritmos import fuerza_bruta
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))# para tener la ruta de sol-3.py
 
+# estructura de la lista abierta: "monticulo" o "dial"; dejo la que sale mas rapida con comparar.py
+ABIERTA = "dial"
+
 
 def resolver_ruta(ruta):
     #creo una funcion por si tiene ruta absoluta si no tiene le pongo la ruta del sol-3.py 
@@ -80,7 +83,7 @@ def main():
             sys.exit(f"El aeropuerto {aeropuerto} no existe en vertices.csv")
 
     inicio = time.perf_counter() #miro la hora justo antes de buscar y la resto despues, asi solo mido la busqueda y no la carga del csv
-    vuelos, duracion, expandidos = fuerza_bruta(salidas, origen, destino, hora_inicio, holgura)
+    vuelos, duracion, expandidos = fuerza_bruta(salidas, origen, destino, hora_inicio, holgura, ABIERTA)
     tiempo = time.perf_counter() - inicio
 
     escribir_solucion(ruta_salida, vuelos, origen)

@@ -17,6 +17,8 @@ def cargar_grafo():
         for fila in csv.DictReader(f): #leo cada fila como diccionario para usar el nombre de la columna
             origen = fila["origin"]
             destino = fila["destination"]
+            if origen == destino: # los vuelos que vuelven al mismo aeropuerto no sirven para ninguna ruta, los descarto
+                continue
             km = float(fila["haversine_km"])
             if origen not in vecinos:
                 vecinos[origen] = {}

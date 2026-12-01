@@ -6,6 +6,9 @@ from algoritmos import a_estrella
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))# para tener la ruta de sol-2.py
 
+# estructura de la lista abierta: "monticulo" o "dial"; dejo la que sale mas rapida con comparar.py
+ABIERTA = "monticulo"
+
 
 def resolver_ruta(ruta):
     #creo una funcion por si tiene ruta absoluta si no tiene le pongo la ruta del sol-2.py 
@@ -52,7 +55,7 @@ def main():
             sys.exit(f"El aeropuerto {aeropuerto} no existe en vertices.csv")
 
     inicio = time.perf_counter() #solo mido la busqueda, no la carga del csv
-    ruta, km, expandidos = a_estrella(vecinos, coords, origen, destino)
+    ruta, km, expandidos = a_estrella(vecinos, coords, origen, destino, ABIERTA)
     tiempo = time.perf_counter() - inicio
 
     escribir_solucion(ruta_salida, ruta, km)
